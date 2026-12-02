@@ -19,6 +19,8 @@ sources = {
     "LWL02": args.chirpstack / "vendors/dragino/codecs/lwl02.js",
     "LT22222": args.chirpstack / "vendors/dragino/codecs/lt-22222-l.js",
     "CPL03LB": args.chirpstack / "vendors/dragino/codecs/cpl03-lb.js",
+    "LDDS75": args.chirpstack / "vendors/dragino/codecs/ldds75.js",
+    "LDDS75_V1": args.lorawan_devices / "vendor/dragino/ldds75.js",
 }
 cases = []
 
@@ -48,6 +50,19 @@ for payload, name in (
     ("cbea0105026d4101aa7fff", "datalog"),
 ):
     add("LHT65", 2, payload, name)
+for payload, name in (
+    ("0cf20aef0000e501", "probe"),
+    ("4cf20aef01ff9c01", "negative-probe-interrupt"),
+    ("0cf2000000000000", "no-sensor"),
+    ("0cf2001400000001", "invalid-reading"),
+    ("0cf21d4c00000001", "max-range"),
+):
+    add("LDDS75", 2, payload, name)
+for payload, name in (
+    ("0b450fa000", "reading"),
+    ("0b4501f401", "interrupt"),
+):
+    add("LDDS75_V1", 2, payload, name)
 for payload, name in (
     ("8bd00100000500000701", "open-alarm"),
     ("0bd00100ffff00001e00", "closed"),
