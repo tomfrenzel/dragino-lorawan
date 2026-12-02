@@ -12,6 +12,7 @@ from dragino_lorawan import (
     LDDS75,
     LDS02,
     LHT65,
+    LHT65N,
     LT22222,
     LWL02,
     DraginoDevice,
@@ -22,6 +23,7 @@ FIXTURES = json.loads(
 )
 MODELS: dict[str, type[DraginoDevice]] = {
     "LHT65": LHT65,
+    "LHT65N": LHT65N,
     "LDS02": LDS02,
     "LWL02": LWL02,
     "LT22222": LT22222,
@@ -59,6 +61,23 @@ MAPPINGS: dict[str, dict[str, tuple[str, Callable[[Any], Any]]]] = {
         "ILL_lx": ("illuminance", same),
         "ADC_V": ("external_voltage", same),
         "Exit_count": ("external_count", same),
+    },
+    "LHT65N": {
+        "TempC_SHT": ("temperature", same),
+        "Hum_SHT": ("humidity", same),
+        "BatV": ("battery_voltage", same),
+        "BAT": ("battery_voltage", same),
+        "Bat_status": ("reported_battery_status", same),
+        "TempC_DS": ("external_temperature", same),
+        "TempC_TMP117": ("external_temperature", same),
+        "Ext_TempC_SHT": ("external_temperature", same),
+        "Ext_Hum_SHT": ("external_humidity", same),
+        "Exti_pin_level": ("external_input", equals("High")),
+        "Exti_status": ("external_interrupt", equals("True")),
+        "ILL_lx": ("illuminance", same),
+        "ADC_V": ("external_voltage", same),
+        "Exit_count": ("external_count", same),
+        "FIRMWARE_VERSION": ("firmware_version", same),
     },
     "LDS02": {
         "BAT_V": ("battery_voltage", same),
@@ -124,6 +143,18 @@ IGNORED = {
     "LDDS75": set(),
     "LDDS75_V1": {"Node_type"},
     "LHT65": {"Ext_sensor", "Work_mode", "Systimestamp"},
+    "LHT65N": {
+        "Ext_sensor",
+        "Work_mode",
+        "Systimestamp",
+        "Exit_duration",
+        # History frames decode to an empty payload.
+        "DATALOG",
+        "retransmission_message",
+        "SENSOR_MODEL",
+        "FREQUENCY_BAND",
+        "SUB_BAND",
+    },
     "LDS02": {"Node_type", "MOD", "WATER_LEAK_STATUS"},
     "LWL02": {"Node_type", "MOD", "DOOR_OPEN_STATUS"},
     "LT22222": {

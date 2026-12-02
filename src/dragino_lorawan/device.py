@@ -18,6 +18,7 @@ from .decoders import (
     decode_ldds75,
     decode_lds02,
     decode_lht65,
+    decode_lht65n,
     decode_lt22222,
     decode_lwl02,
 )
@@ -26,11 +27,12 @@ from .payload import DecodedPayload, Value
 _LOGGER = logging.getLogger(__name__)
 
 type DecoderProtocol = Literal[
-    "lht65", "lds02", "lwl02", "lt22222", "cpl03lb", "ldds75"
+    "lht65", "lht65n", "lds02", "lwl02", "lt22222", "cpl03lb", "ldds75"
 ]
 
 _DECODERS: dict[DecoderProtocol, Callable[[int, bytes], DecodedPayload]] = {
     "lht65": decode_lht65,
+    "lht65n": decode_lht65n,
     "lds02": decode_lds02,
     "lwl02": decode_lwl02,
     "lt22222": decode_lt22222,
