@@ -149,10 +149,8 @@ To add a device:
 4. Import and register the model in `DraginoDevices.DEVICES` and the package
    `__all__`, and add device tests under `tests/devices/`.
 
-The old `models.py` and `decoders.py` modules are deprecated compatibility shims
-and will be removed in a future minor release. Import models from
-`dragino_lorawan`, and decoder functions or constants from the device's
-`decode.py`.
+Import models from `dragino_lorawan`, and decoder functions or constants from
+the device's `decode.py`.
 
 ```sh
 uv sync

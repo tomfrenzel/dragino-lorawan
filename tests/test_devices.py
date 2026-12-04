@@ -2,7 +2,6 @@
 
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
-from importlib import import_module
 from unittest.mock import Mock
 
 from lorawan_connection import DeviceDescriptor, GatewayReception, UplinkEvent
@@ -16,11 +15,7 @@ from dragino_lorawan import (
     LSE01,
     LT22222,
     DraginoDevices,
-    decoders as legacy_decoders,
-    models as legacy_models,
 )
-from dragino_lorawan.device import VENDOR_ID
-from dragino_lorawan.devices.contact import ContactDevice
 
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
 
@@ -304,34 +299,3 @@ def test_lse01_interrupt_at(descriptor: DeviceDescriptor) -> None:
         )
     )
     assert device.interrupt_at is None
-
-
-def test_compatibility_modules_reexport_device_objects() -> None:
-    """Keep the former modules' public objects identical to their new locations."""
-    model_names = {model.__name__ for model in DraginoDevices.DEVICES}
-    assert set(legacy_models.__all__) == model_names | {"ContactDevice", "VENDOR_ID"}
-    assert legacy_models.ContactDevice is ContactDevice
-    assert legacy_models.VENDOR_ID is VENDOR_ID
-
-    decoder_names = set()
-    for model in DraginoDevices.DEVICES:
-        assert getattr(legacy_models, model.__name__) is model
-        assert getattr(import_module(model.__module__), model.__name__) is model
-        decoder_name = f"decode_{model.__name__.lower()}"
-        module = import_module(f"{model.__module__.rsplit('.', 1)[0]}.decode")
-        assert getattr(legacy_decoders, decoder_name) is getattr(module, decoder_name)
-        decoder_names.add(decoder_name)
-
-    constants = {
-        "lds02": ("LDS02_MODE", "LDS02_STATUS_MASK"),
-        "lht52": ("LHT52_MODEL",),
-        "lht65n": ("LHT65N_MODEL",),
-        "lt22222": ("CHANNELS",),
-        "lwl02": ("LWL02_MODE", "LWL02_STATUS_MASK"),
-    }
-    for device, names in constants.items():
-        module = import_module(f"dragino_lorawan.devices.{device}.decode")
-        for name in names:
-            assert getattr(legacy_decoders, name) is getattr(module, name)
-            decoder_names.add(name)
-    assert set(legacy_decoders.__all__) == decoder_names
