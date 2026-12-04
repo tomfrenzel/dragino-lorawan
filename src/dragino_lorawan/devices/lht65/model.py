@@ -1,8 +1,10 @@
 """LHT65 device model."""
 
-from typing import ClassVar
+from typing import ClassVar, override
 
-from ...device import DecoderProtocol, DraginoDevice
+from ...device import DraginoDevice
+from ...payload import DecodedPayload
+from .decode import decode_lht65
 
 
 class LHT65(DraginoDevice):
@@ -10,8 +12,12 @@ class LHT65(DraginoDevice):
 
     identifiers = {"tts": ("dragino", "lht65")}
     model_name = "LHT65"
-    _protocol: ClassVar[DecoderProtocol] = "lht65"
     _ports: ClassVar[tuple[int, ...]] = (2,)
+
+    @classmethod
+    @override
+    def decode(cls, f_port: int, data: bytes) -> DecodedPayload:
+        return decode_lht65(f_port, data)
 
     @property
     def temperature(self) -> float | None:

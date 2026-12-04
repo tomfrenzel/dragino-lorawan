@@ -1,9 +1,11 @@
 """LHT65N device model."""
 
-from typing import ClassVar
+from typing import override
 
-from ...device import VENDOR_ID, DecoderProtocol
+from ...device import VENDOR_ID
+from ...payload import DecodedPayload
 from ..lht65.model import LHT65
+from .decode import decode_lht65n
 
 
 class LHT65N(LHT65):
@@ -13,8 +15,12 @@ class LHT65N(LHT65):
         "chirpstack": (VENDOR_ID, "f60ee224-4023-4574-8bcc-45e237c4c02b"),
     }
     model_name = "LHT65N"
-    _protocol: ClassVar[DecoderProtocol] = "lht65n"
     _ports = (2, 5)
+
+    @classmethod
+    @override
+    def decode(cls, f_port: int, data: bytes) -> DecodedPayload:
+        return decode_lht65n(f_port, data)
 
     @property
     def external_humidity(self) -> float | None:

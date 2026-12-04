@@ -1,10 +1,11 @@
 """LWL02 device model."""
 
-from typing import ClassVar
+from typing import override
 
-from ...device import VENDOR_ID, DecoderProtocol
+from ...device import VENDOR_ID
+from ...payload import DecodedPayload
 from ..contact import ContactDevice
-from .decode import LWL02_MODE, LWL02_STATUS_MASK
+from .decode import LWL02_MODE, LWL02_STATUS_MASK, decode_lwl02
 
 
 class LWL02(ContactDevice):
@@ -17,7 +18,11 @@ class LWL02(ContactDevice):
     model_name = "LWL02"
     mode = LWL02_MODE
     status_mask = LWL02_STATUS_MASK
-    _protocol: ClassVar[DecoderProtocol] = "lwl02"
+
+    @classmethod
+    @override
+    def decode(cls, f_port: int, data: bytes) -> DecodedPayload:
+        return decode_lwl02(f_port, data)
 
     async def async_set_reporting_interval(self, seconds: int) -> None:
         """Queue a keep-alive interval in seconds."""

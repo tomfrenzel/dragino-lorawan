@@ -1,9 +1,11 @@
 """LDDS75 device model."""
 
 from datetime import datetime
-from typing import ClassVar
+from typing import override
 
-from ...device import VENDOR_ID, DecoderProtocol, DraginoDevice
+from ...device import VENDOR_ID, DraginoDevice
+from ...payload import DecodedPayload
+from .decode import decode_ldds75
 
 
 class LDDS75(DraginoDevice):
@@ -14,8 +16,12 @@ class LDDS75(DraginoDevice):
         "tts": ("dragino", "ldds75"),
     }
     model_name = "LDDS75"
-    _protocol: ClassVar[DecoderProtocol] = "ldds75"
     _ports = (2,)
+
+    @classmethod
+    @override
+    def decode(cls, f_port: int, data: bytes) -> DecodedPayload:
+        return decode_ldds75(f_port, data)
 
     @property
     def distance(self) -> int | None:

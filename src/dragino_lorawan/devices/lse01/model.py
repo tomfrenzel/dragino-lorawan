@@ -1,9 +1,11 @@
 """LSE01 device model."""
 
 from datetime import datetime
-from typing import ClassVar
+from typing import override
 
-from ...device import DecoderProtocol, DraginoDevice
+from ...device import DraginoDevice
+from ...payload import DecodedPayload
+from .decode import decode_lse01
 
 
 class LSE01(DraginoDevice):
@@ -11,8 +13,12 @@ class LSE01(DraginoDevice):
 
     identifiers = {"tts": ("dragino", "lse01")}
     model_name = "LSE01"
-    _protocol: ClassVar[DecoderProtocol] = "lse01"
     _ports = (2,)
+
+    @classmethod
+    @override
+    def decode(cls, f_port: int, data: bytes) -> DecodedPayload:
+        return decode_lse01(f_port, data)
 
     @property
     def soil_moisture(self) -> float | None:

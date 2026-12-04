@@ -1,10 +1,11 @@
 """LT22222 device model."""
 
 from datetime import datetime
-from typing import ClassVar
+from typing import override
 
-from ...device import VENDOR_ID, DecoderProtocol, DraginoDevice
-from .decode import CHANNELS
+from ...device import VENDOR_ID, DraginoDevice
+from ...payload import DecodedPayload
+from .decode import CHANNELS, decode_lt22222
 
 
 class LT22222(DraginoDevice):
@@ -15,8 +16,12 @@ class LT22222(DraginoDevice):
         "tts": ("dragino", "lt22222-l"),
     }
     model_name = "LT-22222-L"
-    _protocol: ClassVar[DecoderProtocol] = "lt22222"
     _ports = (2, 5)
+
+    @classmethod
+    @override
+    def decode(cls, f_port: int, data: bytes) -> DecodedPayload:
+        return decode_lt22222(f_port, data)
 
     @property
     def mode(self) -> int | None:

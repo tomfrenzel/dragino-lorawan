@@ -1,9 +1,8 @@
 """Merge Dragino uplinks while preserving partial and out-of-order readings."""
 
-from collections.abc import Callable
 from datetime import datetime
 import logging
-from typing import ClassVar, Literal, override
+from typing import ClassVar, override
 
 from lorawan_connection import (
     Device,
@@ -19,24 +18,11 @@ VENDOR_ID = 676
 
 _LOGGER = logging.getLogger(__name__)
 
-type DecoderProtocol = Literal[
-    "lht65",
-    "lht65n",
-    "lds02",
-    "lwl02",
-    "lt22222",
-    "cpl03lb",
-    "ldds75",
-    "lht52",
-    "lse01",
-]
-
 
 class DraginoDevice(Device):
     """Latest decoded values and metadata, plus the link quality of each uplink."""
 
     model_name: ClassVar[str]
-    _protocol: ClassVar[DecoderProtocol]
     _ports: ClassVar[tuple[int, ...]]
 
     def __init__(self, descriptor: DeviceDescriptor) -> None:
@@ -52,7 +38,7 @@ class DraginoDevice(Device):
     @classmethod
     def decode(cls, f_port: int, data: bytes) -> DecodedPayload:
         """Decode one complete payload; malformed frames raise ValueError."""
-        return _DECODERS[cls._protocol](f_port, data)
+        raise NotImplementedError
 
     def value(self, name: str) -> Value:
         """Read a decoded value, or None before it arrives or when not reported."""
@@ -137,31 +123,3 @@ class DraginoDevice(Device):
         self._signal_updated = event.received_at
         # Notifications are coalesced while the device handles an event.
         self.notify()
-
-
-def _create_decoders() -> dict[DecoderProtocol, Callable[[int, bytes], DecodedPayload]]:
-    """Create the registry after the base class exists for package imports."""
-    from .devices.cpl03lb.decode import decode_cpl03lb
-    from .devices.ldds75.decode import decode_ldds75
-    from .devices.lds02.decode import decode_lds02
-    from .devices.lht52.decode import decode_lht52
-    from .devices.lht65.decode import decode_lht65
-    from .devices.lht65n.decode import decode_lht65n
-    from .devices.lse01.decode import decode_lse01
-    from .devices.lt22222.decode import decode_lt22222
-    from .devices.lwl02.decode import decode_lwl02
-
-    return {
-        "lht65": decode_lht65,
-        "lht65n": decode_lht65n,
-        "lds02": decode_lds02,
-        "lwl02": decode_lwl02,
-        "lt22222": decode_lt22222,
-        "cpl03lb": decode_cpl03lb,
-        "ldds75": decode_ldds75,
-        "lht52": decode_lht52,
-        "lse01": decode_lse01,
-    }
-
-
-_DECODERS = _create_decoders()

@@ -1,8 +1,10 @@
 """CPL03LB device model."""
 
-from typing import ClassVar
+from typing import override
 
-from ...device import VENDOR_ID, DecoderProtocol, DraginoDevice
+from ...device import VENDOR_ID, DraginoDevice
+from ...payload import DecodedPayload
+from .decode import decode_cpl03lb
 
 
 class CPL03LB(DraginoDevice):
@@ -13,8 +15,12 @@ class CPL03LB(DraginoDevice):
         "tts": ("dragino", "cpl03-lb"),
     }
     model_name = "CPL03-LB"
-    _protocol: ClassVar[DecoderProtocol] = "cpl03lb"
     _ports = (2, 5, 6, 7)
+
+    @classmethod
+    @override
+    def decode(cls, f_port: int, data: bytes) -> DecodedPayload:
+        return decode_cpl03lb(f_port, data)
 
     @property
     def work_mode(self) -> str | None:
