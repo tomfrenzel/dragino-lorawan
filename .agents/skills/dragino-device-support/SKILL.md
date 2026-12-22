@@ -313,7 +313,7 @@ Cover:
 Run the smallest selection first:
 
 ```powershell
-uv run pytest tests\devices\test_<pkg>.py -q
+uv run --frozen pytest tests\devices\test_<pkg>.py -q
 ```
 
 Before submitting a pull request, verify the implementation with the actual
@@ -327,10 +327,10 @@ settings changed during testing.
 Then run the CI checks, after reading the workflow:
 
 ```powershell
-uv run pytest --cov=dragino_lorawan --cov-report=term-missing
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy
+uv run --frozen pytest --cov=dragino_lorawan --cov-report=term-missing
+uv run --frozen ruff check .
+uv run --frozen ruff format --check .
+uv run --frozen mypy
 uv build
 ```
 
