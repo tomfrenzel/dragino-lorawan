@@ -13,7 +13,14 @@
       "draft": false,
       "draft-pull-request": false,
       "skip-changelog": true,
-      "changelog-type": "github"
+      "changelog-type": "github",
+      "extra-files": [
+        {
+          "path": "uv.lock",
+          "type": "toml",
+          "jsonpath": "$.package[?(@.name.value=='dragino-lorawan')].version"
+        }
+      ]
     }
   }
 }

@@ -38,6 +38,7 @@ jobs:
           if version != tag:
               raise SystemExit(f"Package version {version!r} does not match release tag {tag!r}")
           '
+      - run: uv run --frozen python scripts/check_release_versions.py
       - run: uv build
       - uses: actions/upload-artifact@v7
         with:

@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-      - run: uv run --python ${{ matrix.python-version }} pytest --cov=dragino_lorawan --cov-report=term-missing
+      - run: uv run --frozen --python ${{ matrix.python-version }} pytest --cov=dragino_lorawan --cov-report=term-missing
       - run: uv build
       - name: Check installed command
         run: uvx --from ./dist/*.whl dragino-lorawan --help
@@ -28,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run mypy
+      - run: uv run --frozen python scripts/check_release_versions.py
+      - run: uv run --frozen ruff check .
+      - run: uv run --frozen ruff format --check .
+      - run: uv run --frozen mypy
