@@ -1,6 +1,6 @@
 [project]
 name = "dragino-lorawan"
-version = "0.3.1"
+version = "0.4.0"
 description = "Dragino LoRaWAN device models and command-line reader"
 readme = "README.md"
 license = "Apache-2.0"
